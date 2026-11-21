@@ -1,0 +1,35 @@
+// トグルタイル (Toggles.tsx)。左: ON/OFF、右: 詳細設定を開く
+@use "../../variables" as *;
+
+popover.control-center-popover {
+  box.cc-tile {
+    togglebutton,
+    > button {
+      padding: 8px 12px;
+      border-radius: 12px;
+    }
+
+    // linked で繋がって見えるよう、つなぎ目側の角は丸めない
+    togglebutton {
+      border-top-right-radius: 0;
+      border-bottom-right-radius: 0;
+    }
+
+    > button {
+      border-top-left-radius: 0;
+      border-bottom-left-radius: 0;
+    }
+
+    togglebutton:checked {
+      @include selected;
+    }
+
+    label.tile-title {
+      font-weight: bold;
+    }
+
+    label.tile-subtitle {
+      font-size: smaller;
+    }
+  }
+}

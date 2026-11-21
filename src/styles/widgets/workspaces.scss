@@ -1,0 +1,23 @@
+// ワークスペースのドット (Workspaces.tsx)。空: 小さな点、使用中: 濃い点、フォーカス中: 横長のピル。チップ背景は bar.scss
+@use "../variables" as *;
+
+window.Bar {
+  button.workspace {
+    min-width: 8px;
+    min-height: 8px;
+    margin: 0;
+    padding: 0;
+    border-radius: 4px;
+    background: $dot-idle;
+    transition: 150ms ease;
+
+    &.occupied {
+      background: $dot-occupied;
+    }
+
+    &.focused {
+      min-width: 24px;
+      background: $selected-bg;
+    }
+  }
+}

@@ -2,6 +2,7 @@
 import AstalHyprland from "gi://AstalHyprland?version=0.1"
 import Gio from "gi://Gio?version=2.0"
 import GioUnix from "gi://GioUnix?version=2.0"
+import Gtk from "gi://Gtk?version=4.0"
 import { createBinding, For } from "ags"
 import { focusWindow } from "../../services/hyprland"
 
@@ -44,13 +45,19 @@ export default function TaskTray() {
       <For each={clients}>
         {(client) => (
           <button
-            class={focused((f) =>
-              f && f.address === client.address ? "task focused" : "task",
-            )}
+            class="task"
             tooltipText={createBinding(client, "title")}
             onClicked={() => focusWindow(client.address)}
           >
-            <image pixelSize={20} gicon={createBinding(client, "class")(iconFor)} />
+            <box orientation={Gtk.Orientation.VERTICAL} spacing={2}>
+              <image pixelSize={20} gicon={createBinding(client, "class")(iconFor)} />
+              {/* フォーカス中のクライアントを示すドット (常に枠取りしてサイズが変わらないようにする) */}
+              <box
+                class={focused((f) =>
+                  f && f.address === client.address ? "task-dot active" : "task-dot",
+                )}
+              />
+            </box>
           </button>
         )}
       </For>

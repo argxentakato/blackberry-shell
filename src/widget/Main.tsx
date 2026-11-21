@@ -1,7 +1,7 @@
 // app.ts から呼ばれる初期化処理。JSX を使うため .tsx 側に分離している。
 import app from "ags/gtk4/app"
 import { createBinding, For, This } from "ags"
-import Bar from "./Bar"
+import Bar from "./bar/Bar"
 import NotificationPopups from "./notifd/Popup"
 import { initNotificationStore } from "../services/notifd"
 import Launcher from "./Launcher"

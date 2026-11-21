@@ -1,0 +1,56 @@
+// アプリランチャー (Launcher.tsx)
+@use "../variables" as *;
+
+window.Launcher {
+  background: transparent;
+
+  box.launcher-backdrop {
+    // 背景のオーバーレイ (半透明)。alpha() は GTK CSS の関数なので、
+    // ビルドを通すため Sass 組み込みの rgba() で書く
+    background: rgba(black, 0.5);
+  }
+
+  box.launcher-content {
+    background: $bg-color;
+    color: $fg-color;
+    border-radius: 12px;
+    padding: 16px;
+    min-width: 640px;
+    min-height: 400px;
+
+    > entry {
+      border-radius: 8px;
+      padding: 8px;
+    }
+
+    flowbox.app-grid {
+      background: transparent;
+      padding: 4px;
+
+      flowboxchild {
+        padding: 4px;
+        border-radius: 8px;
+
+        label {
+          font-weight: normal;
+        }
+      }
+    }
+
+    button.app-button {
+      background: transparent;
+      border-radius: 8px;
+      padding: 8px;
+
+      &:hover,
+      &:selected {
+        @include selected;
+      }
+    }
+
+    label.placeholder {
+      color: $unfocused-fg;
+      padding: 24px;
+    }
+  }
+}

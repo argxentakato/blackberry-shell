@@ -1,0 +1,41 @@
+// ステータスバー (Bar.tsx) の外枠と、バー内の各トレイ共通の背景・内側ボタンのリセット。
+// バー自体は透明で、背景はトレイ (チップ) 単位で持つ。ウィジェット固有の中身は個別ファイルに置く
+@use "../variables" as *;
+
+window.Bar {
+  background: transparent;
+  color: $fg-color;
+  font-weight: bold;
+
+  > centerbox {
+    background: transparent;
+    // 下は Hyprland が予約領域の外側に gaps_out を足すので 0
+    margin: $screen-gap $screen-gap 0;
+  }
+
+  // チップ本体
+  button.launcher-button,
+  .workspaces,
+  .task-tray,
+  .system-tray,
+  menubutton.clock,
+  menubutton.control-center {
+    @include tray-chip;
+  }
+
+  // menubutton のチップは内側の button.toggle が余白を持つため、外側の余白は不要
+  menubutton.clock,
+  menubutton.control-center {
+    padding: 0;
+  }
+
+  // menubutton は内部に button.toggle を持ち、テーマの背景がそちらに掛かるのでリセットする
+  menubutton > button.toggle {
+    @include bare-button;
+    padding: 2px 10px;
+  }
+
+  .system-tray menubutton > button.toggle {
+    padding: 2px 4px;
+  }
+}

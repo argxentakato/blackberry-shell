@@ -4,12 +4,12 @@
 import app from "ags/gtk4/app"
 import { Astal, Gtk, Gdk } from "ags/gtk4"
 import { onCleanup } from "ags"
-import Workspaces from "./bar/Workspaces"
-import TaskTray from "./bar/TaskTray"
-import Clock from "./bar/Clock"
-import SystemTray from "./bar/SystemTray"
-import ControlCenter from "./bar/ControlCenter"
-import { LAUNCHER_NAME } from "./Launcher"
+import Workspaces from "./Workspaces"
+import TaskTray from "./TaskTray"
+import Clock from "./Clock"
+import SystemTray from "./SystemTray"
+import ControlCenter from "./ControlCenter"
+import { LAUNCHER_NAME } from "../Launcher"
 
 // JSX から <Bar gdkmonitor={...} /> の形で呼ばれるため、
 // 引数は props オブジェクトとして受け取る (Gnim の関数コンポーネント規約)
@@ -37,7 +37,7 @@ export default function Bar({ gdkmonitor }: { gdkmonitor: Gdk.Monitor }) {
     >
       <centerbox cssName="centerbox">
         {/* 左側: スタートボタン・ワークスペース・タスクトレイ */}
-        <box $type="start" spacing={4}>
+        <box $type="start" spacing={8}>
           {/* ランチャー起動ボタン。Launcher ウィンドウ (name="launcher") を開閉する */}
           <button
             class="launcher-button"
@@ -56,7 +56,7 @@ export default function Bar({ gdkmonitor }: { gdkmonitor: Gdk.Monitor }) {
         </box>
 
         {/* 右側: システムトレイ・コントロールセンター */}
-        <box $type="end" spacing={4} halign={Gtk.Align.END}>
+        <box $type="end" spacing={8} halign={Gtk.Align.END}>
           <SystemTray />
           <ControlCenter />
         </box>

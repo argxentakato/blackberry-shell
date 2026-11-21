@@ -3,8 +3,6 @@
 import GLib from "gi://GLib?version=2.0"
 
 export interface Config {
-  // Mopidy の接続先 (環境変数 MOPIDY_URL が最優先の既定値になる)
-  mopidyUrl: string
   // 詳細設定を開く外部アプリ (PATH 上にあること)
   apps: { bluetooth: string; network: string }
   notifications: {
@@ -17,7 +15,6 @@ export interface Config {
 }
 
 const DEFAULTS: Config = {
-  mopidyUrl: GLib.getenv("MOPIDY_URL") ?? "http://localhost:6680",
   apps: { bluetooth: "overskride", network: "nm-connection-editor" },
   notifications: { defaultTimeout: 5000, maxHistory: 100 },
   clock: { format: "%H:%M" },
@@ -42,7 +39,6 @@ function readOverride(): Override {
 // セクション (apps など) は 1 階層だけマージする
 function merge(base: Config, over: Override): Config {
   return {
-    mopidyUrl: over.mopidyUrl ?? base.mopidyUrl,
     apps: { ...base.apps, ...over.apps },
     notifications: { ...base.notifications, ...over.notifications },
     clock: { ...base.clock, ...over.clock },

@@ -24,7 +24,6 @@
     # シェルに注入する設定 (lib/config.ts の Config と同じ構造)。
     # 省略したキーは config.ts の既定値が使われる
     shellConfig = {
-      mopidyUrl = "http://localhost:6680";
       apps = {
         bluetooth = "overskride";
         network = "nm-connection-editor";
@@ -57,12 +56,7 @@
 
     extraPackages =
       astalPackages
-      ++ [
-        pkgs.libadwaita
-        pkgs.libsoup_3
-        # https (Spotify のアルバムアートなど) に必要な GIO の TLS バックエンド
-        pkgs.glib-networking
-      ];
+      ++ [pkgs.libadwaita];
   in {
     packages.${system} = {
       default = pkgs.stdenv.mkDerivation {

@@ -1,0 +1,21 @@
+// エントリポイント。各ウィジェットのスタイルの読み込みを列挙する。
+// 変数・mixin は _variables.scss、共有部品は common.scss にある。
+@use "common";
+
+// ステータスバー関連
+@use "widgets/bar";
+@use "widgets/workspaces";
+@use "widgets/tasktray";
+@use "widgets/clock";
+
+// コントロールセンター
+@use "widgets/control-center";
+@use "widgets/controlcenter/toggles";
+@use "widgets/controlcenter/sliders";
+@use "widgets/controlcenter/notifications";
+
+// 通知ポップアップ
+@use "widgets/notification-popup";
+
+// アプリランチャー
+@use "widgets/launcher";

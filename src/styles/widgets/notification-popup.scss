@@ -1,0 +1,8 @@
+// 通知ポップアップ (Popup.tsx)。バーの下に重ならないよう余白だけ確保
+window.NotificationPopups {
+  background: transparent;
+
+  > box {
+    margin: 8px;
+  }
+}

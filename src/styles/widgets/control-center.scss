@@ -1,0 +1,30 @@
+// コントロールセンター (ControlCenter.tsx)。バー上のチップは bar.scss
+// popover は window.Bar の子孫でもあるため、バー用の太字・ボタン余白をここで打ち消す
+@use "../variables" as *;
+
+// バー上の通知バッジ
+window.Bar .control-center label.badge {
+  color: $selected-fg;
+  background: $selected-bg;
+  border-radius: 8px;
+  padding: 0 6px;
+  font-weight: bold;
+}
+
+popover.control-center-popover {
+  font-weight: normal;
+
+  > contents {
+    padding: 12px;
+    border-radius: 16px;
+  }
+
+  button {
+    margin: 0;
+    min-height: 0;
+  }
+
+  separator {
+    margin: 4px 0;
+  }
+}

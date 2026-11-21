@@ -8,7 +8,6 @@ import { Gtk } from "ags/gtk4"
 import { createBinding } from "ags"
 import Toggles from "./controlcenter/Toggles"
 import Sliders from "./controlcenter/Sliders"
-import MusicPlayer from "./controlcenter/MusicPlayer"
 import Notifications from "./controlcenter/Notifications"
 import { history } from "../../services/notifd"
 
@@ -66,7 +65,6 @@ export default function ControlCenter() {
         >
           <Toggles closePopover={() => popover.popdown()} />
           <Sliders />
-          <MusicPlayer />
           <Gtk.Separator visible />
           <Notifications />
         </box>

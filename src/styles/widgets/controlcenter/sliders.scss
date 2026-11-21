@@ -1,0 +1,9 @@
+// 音量スライダーのデバイス切り替え一覧 (Sliders.tsx)
+@use "../../variables" as *;
+
+popover.control-center-popover {
+  box.endpoint-list button.endpoint-row {
+    padding: 4px 8px;
+    border-radius: 8px;
+  }
+}
