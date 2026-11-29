@@ -1,17 +1,40 @@
-// Hyprland 0.55 以降は dispatch の引数が Lua 式になった。
-// AstalHyprland の dispatch() / Client.focus() は旧構文を送るため、直接 IPC に Lua を渡す。
-import AstalHyprland from "gi://AstalHyprland?version=0.1"
+import Hyprland from "gi://AstalHyprland";
 
-function dispatch(luaExpr: string) {
-  AstalHyprland.get_default().message_async(`dispatch ${luaExpr}`, null)
+export const hyprland = Hyprland.get_default();
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
 }
 
-export function focusWorkspace(id: number) {
-  dispatch(`hl.dsp.focus({ workspace = ${id} })`)
+function usesLuaDispatchers(): boolean {
+  const parsed: unknown = JSON.parse(hyprland.message("j/status"));
+  return isRecord(parsed) && parsed["configProvider"] === "lua";
 }
 
-export function focusWindow(address: string) {
-  // address プロパティは 0x 付きのことも無いこともある
-  const addr = address.startsWith("0x") ? address : `0x${address}`
-  dispatch(`hl.dsp.focus({ window = "address:${addr}" })`)
+function workspaceSelector(workspace: Hyprland.Workspace): string {
+  if (workspace.name.startsWith("special:")) return workspace.address;
+  if (workspace.id > 0) return String(workspace.id);
+  return `name:${workspace.address}`;
+}
+
+function quoteLua(value: string): string {
+  const escaped = value
+    .replace(/\\/g, "\\\\")
+    .replace(/"/g, '\\"')
+    .replace(/\n/g, "\\n")
+    .replace(/\r/g, "\\r");
+  return `"${escaped}"`;
+}
+
+export function focusWorkspace(workspace: Hyprland.Workspace): void {
+  const selector = workspaceSelector(workspace);
+  if (usesLuaDispatchers()) {
+    hyprland.message(`dispatch hl.dsp.focus({workspace=${quoteLua(selector)}})`);
+    return;
+  }
+  hyprland.message(`dispatch workspace ${selector}`);
+}
+
+export function focusedMonitorName(): string | null {
+  return hyprland.focusedMonitor?.name ?? null;
 }

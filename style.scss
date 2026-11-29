@@ -1,0 +1,109 @@
+// https://gitlab.gnome.org/GNOME/gtk/-/blob/gtk-3-24/gtk/theme/Adwaita/_colors-public.scss
+$fg-color: #{"@theme_fg_color"};
+$bg-color: #{"@theme_bg_color"};
+
+window {
+  background-color: transparent;
+}
+
+.bar {
+  background-color: $bg-color;
+}
+
+.panel {
+  margin: 8px 12px 12px 12px;
+  // border: 1px solid @border_subtle;
+  border-radius: 12px;
+  background-color: $bg_color;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
+}
+
+.launcher-panel {
+  min-width: 520px;
+}
+
+.control-panel {
+  min-width: 390px;
+}
+
+.panel-header {
+  padding: 16px 16px 12px 16px;
+}
+
+.panel-title {
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.panel-body {
+  padding: 0 16px 16px 16px;
+}
+
+.search-field {
+  padding: 0 16px 12px 16px;
+}
+
+.launcher-results {
+  min-height: 280px;
+}
+
+.app-row {
+  min-height: 48px;
+  padding: 8px 12px;
+}
+
+.app-row.selected {
+  // background-color: @accent_wash;
+}
+
+.app-name {
+  font-weight: 500;
+}
+
+.notifications-scroll {
+  min-height: 80px;
+}
+
+.notification-row {
+  padding: 12px 0;
+  // border-bottom: 1px solid @border_subtle;
+}
+
+.notification-row:last-child {
+  border-bottom: none;
+}
+
+.notification-app {
+  // color: @text_tertiary;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.notification-summary {
+  font-weight: 600;
+}
+
+.notification-body {
+  margin-top: 4px;
+  // color: @text_secondary;
+  font-weight: 400;
+}
+
+.notification-dismiss,
+.close-button {
+  min-width: 32px;
+  padding: 0;
+}
+
+.theme-options {
+  margin-top: 8px;
+}
+
+.theme-options > * + * {
+  margin-left: 8px;
+}
+
+.theme-option.selected {
+  // background-color: @accent_wash;
+  // color: @accent_primary;
+}

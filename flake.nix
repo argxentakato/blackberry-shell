@@ -8,55 +8,83 @@
       url = "github:aylur/ags";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+
+    astal = {
+      url = "github:aylur/astal";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    astal-hyprland-fix = {
+      url = "github:ph0en1st/astal/8e9d9fc357c14ad25fff8d3bd126357fadce0378";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    corncheese-nix-lib = {
+      url = "github:conroy-cheers/corncheese-nix-lib";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs = {
     self,
     nixpkgs,
     ags,
+    astal,
+    astal-hyprland-fix,
+    corncheese-nix-lib,
   }: let
     system = "x86_64-linux";
     pkgs = nixpkgs.legacyPackages.${system};
-    name = "blackberry-shell";
     pname = "blackberry-shell";
-    entry = "src/app.ts";
+    entry = "app.tsx";
 
-    # シェルに注入する設定 (lib/config.ts の Config と同じ構造)。
-    # 省略したキーは config.ts の既定値が使われる
-    shellConfig = {
-      apps = {
-        bluetooth = "overskride";
-        network = "nm-connection-editor";
+    # Offline Bun dependency cache generated from bun.lock.
+    # `ags bundle` cannot resolve npm packages (its internal esbuild has no
+    # node_modules support), so the shell is bundled with esbuild via Bun.
+    fetchBunDeps = corncheese-nix-lib.lib.fetchBunDeps pkgs;
+
+    bunDeps = fetchBunDeps {
+      name = "${pname}-bun-cache";
+      lockFile = ./bun.lock;
+      sourceOverrides = {
+        # github:Aylur/ags#v3.1.0
+        "@GH@Aylur-ags-e644522@@@1" = pkgs.fetchFromGitHub {
+          owner = "Aylur";
+          repo = "ags";
+          rev = "e64452220ce19c8f761eb24a1949d751cc27fdfe";
+          hash = "sha256-qnFyxIKUPjgfIdIhoxQjaBfJ7D8gQJaBoLe+8EsA7X0=";
+        };
       };
-      notifications = {
-        defaultTimeout = 5000;
-        maxHistory = 100;
-      };
-      clock.format = "%H:%M";
     };
-    configFile = pkgs.writeText "${pname}-config.json" (builtins.toJSON shellConfig);
 
-    # シェルが使用する Astal ライブラリ群
-    # - hyprland: Hyprland IPC (ワークスペース・ウィンドウ一覧)
-    # - tray: StatusNotifierItem によるシステムトレイ
-    # - notifd: 通知デーモン (org.freedesktop.Notifications) としての実装
-    # - network: Wi-Fi 制御 (NetworkManager)
-    # - bluetooth: Bluetooth 制御 (BlueZ)
-    # - wireplumber: オーディオ出力/入力・音量制御
-    astalPackages = with ags.packages.${system}; [
+    # Fix: https://github.com/Aylur/astal/issues/491
+    hyprland = astal-hyprland-fix.packages.${system}.hyprland.overrideAttrs (prev: {
+      postUnpack =
+        (prev.postUnpack or "")
+        + ''
+          cp --remove-destination ${astal-hyprland-fix}/lib/hyprland/gir.py $sourceRoot/gir.py
+          cp --remove-destination ${astal-hyprland-fix}/lib/gir.py $sourceRoot/../gir.py
+        '';
+    });
+
+    astalPackages = (with ags.packages.${system}; [
       io
-      astal4 # or astal3 for gtk3
-      hyprland
+      astal4
       tray
       notifd
       network
       bluetooth
+      battery
       wireplumber
-    ];
+      apps
+    ]) ++ [hyprland];
 
     extraPackages =
       astalPackages
-      ++ [pkgs.libadwaita];
+      ++ [
+        pkgs.libadwaita
+        pkgs.libsoup_3
+      ];
   in {
     packages.${system} = {
       default = pkgs.stdenv.mkDerivation {
@@ -66,13 +94,40 @@
         nativeBuildInputs = with pkgs; [
           wrapGAppsHook3
           gobject-introspection
-          ags.packages.${system}.default
+          bun
+          moreutils
         ];
 
         buildInputs = extraPackages ++ [pkgs.gjs];
 
-        preFixup = ''
-          gappsWrapperArgs+=(--set BLACKBERRY_SHELL_CONFIG ${configFile})
+        configurePhase = ''
+          runHook preConfigure
+
+          mkdir -p "$TMPDIR/bun-cache"
+          cp -R "${bunDeps}/." "$TMPDIR/bun-cache/"
+          chmod -R u+w "$TMPDIR/bun-cache"
+
+          export BUN_INSTALL_CACHE_DIR="$TMPDIR/bun-cache"
+          export BUN_INSTALL_GLOBAL_STORE=0
+
+          bun install \
+            --config="${bunDeps.bunfig}" \
+            --offline \
+            --frozen-lockfile \
+            --ignore-scripts \
+            --backend=copyfile \
+            --no-progress
+
+          runHook postConfigure
+        '';
+
+        buildPhase = ''
+          runHook preBuild
+
+          mkdir -p ./dist
+          SRC="$out/share" bun run build -- ${entry} ./dist/${pname}.js
+
+          runHook postBuild
         '';
 
         installPhase = ''
@@ -81,7 +136,14 @@
           mkdir -p $out/bin
           mkdir -p $out/share
           cp -r * $out/share
-          ags bundle ${entry} $out/bin/${pname} -d "SRC='$out/share'"
+          cp ./dist/${pname}.js $out/share/${pname}.js
+
+          # gjs launcher, equivalent to the wrapper `ags bundle` produces
+          substitute ${./scripts/launch.sh} $out/bin/${pname} \
+            --replace-fail @gjs@ ${pkgs.gjs}/bin/gjs \
+            --replace-fail @layerShell@ ${pkgs.gtk4-layer-shell}/lib/libgtk4-layer-shell.so \
+            --replace-fail @jsdir@ $out/share
+          chmod +x $out/bin/${pname}
 
           runHook postInstall
         '';
@@ -90,17 +152,16 @@
 
     devShells.${system} = {
       default = pkgs.mkShell {
-        BLACKBERRY_SHELL_CONFIG = configFile;
-
         buildInputs = [
           (ags.packages.${system}.default.override {
             inherit extraPackages;
           })
-          # 型チェック (tsc) 用。ags の型定義は TypeScript 5 系に合わせて生成されている
-          pkgs.nodejs
-          pkgs.typescript_5
+          pkgs.bun
+          pkgs.sass
+          pkgs.gjs
         ];
       };
     };
   };
 }
+
