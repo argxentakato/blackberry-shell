@@ -28,6 +28,7 @@ export function PanelWindow({
 
   return (
     <window
+      layer={Astal.Layer.OVERLAY}
       name={windowName}
       application={app}
       title={title}
@@ -38,7 +39,6 @@ export function PanelWindow({
       anchor={anchor}
       exclusivity={Astal.Exclusivity.NORMAL}
       keymode={Astal.Keymode.ON_DEMAND}
-      layer={Astal.Layer.OVERLAY}
       $={(self) => {
         const keyController = new Gtk.EventControllerKey();
         keyController.connect("key-pressed", (_, keyval) => {
@@ -51,15 +51,6 @@ export function PanelWindow({
       }}
     >
       <box class={`panel ${panelClass}`} orientation={Gtk.Orientation.VERTICAL}>
-        <box class="panel-header">
-          <label class="panel-title" label={title} hexpand halign={Gtk.Align.START} />
-          <button
-            class="close-button"
-            iconName="window-close-symbolic"
-            tooltipText={`Close ${title}`}
-            onClicked={() => closePanels(connector)}
-          />
-        </box>
         {children}
       </box>
     </window>

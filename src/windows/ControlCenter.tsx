@@ -34,9 +34,12 @@ export function ControlCenter({ monitor }: ControlCenterProps) {
       monitor={monitor}
       title="Control center"
       panelClass="control-panel"
-      anchor={Astal.WindowAnchor.TOP | Astal.WindowAnchor.RIGHT}
+      anchor={Astal.WindowAnchor.TOP | Astal.WindowAnchor.BOTTOM | Astal.WindowAnchor.RIGHT}
     >
       <box class="panel-body" orientation={Gtk.Orientation.VERTICAL}>
+        <box class="panel-header" hexpand halign={Gtk.Align.START}>
+          <label class="panel-title" label="ControlCenter" hexpand halign={Gtk.Align.START} />
+        </box>
         <VolumeControl />
         <NetworkControl />
         <BluetoothControl />
@@ -44,7 +47,7 @@ export function ControlCenter({ monitor }: ControlCenterProps) {
         <Notifications />
         <button class="lock-button" onClicked={lockSession}>
           <box spacing={8} halign={Gtk.Align.CENTER}>
-            <image iconName="system-lock-screen-symbolic" pixelSize={16} />
+            <image iconName="system-lock-screen" pixelSize={32} />
             <label label="Lock session" />
           </box>
         </button>

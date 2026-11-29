@@ -7,7 +7,7 @@ const wireplumber = Wp.get_default();
 export function VolumeControl() {
   return (
     <With value={createBinding(wireplumber, "defaultSpeaker")}>
-      {(speaker) =>
+      {(speaker: Wp.Endpoint) =>
         speaker ? (
           <box class="setting-row" spacing={12}>
             <button

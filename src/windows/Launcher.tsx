@@ -53,7 +53,7 @@ export function Launcher({ monitor }: LauncherProps) {
       monitor={monitor}
       title="Applications"
       panelClass="launcher-panel"
-      anchor={Astal.WindowAnchor.TOP}
+      anchor={Astal.WindowAnchor.NONE}
     >
       <box class="search-field" orientation={Gtk.Orientation.VERTICAL}>
         <label class="field-label" label="Search applications" halign={Gtk.Align.START} />

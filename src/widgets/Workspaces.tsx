@@ -23,19 +23,21 @@ export function Workspaces() {
             }),
         )}
       >
-        {(workspace: AstalHyprland.Workspace) => (
-          <button
-            class={focusedWorkspace((focused) =>
-              focused?.address === workspace.address ? "workspace active" : "workspace",
-            )}
-            tooltipText={`Switch to workspace ${workspace.name}`}
-            onClicked={() => {
-              focusWorkspace(workspace);
-            }}
-          >
-            <label label={workspace.name} halign={Gtk.Align.CENTER} />
-          </button>
-        )}
+        {(workspace: AstalHyprland.Workspace) => {
+            const isFocusedWorkspace = focusedWorkspace((focused) => focused?.address === workspace.address);
+
+          return (
+            <button
+              class={isFocusedWorkspace() ? "workspace active" : "workspace"}
+              tooltipText={`Switch to workspace ${workspace.name}`}
+              onClicked={() => {
+                focusWorkspace(workspace);
+              } }
+            >
+              <label label={workspace.name} halign={Gtk.Align.CENTER} />
+            </button>
+          );
+        }}
       </For>
     </box>
   );

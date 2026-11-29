@@ -79,12 +79,20 @@
       apps
     ]) ++ [hyprland];
 
+    fontPackages = [
+      (pkgs.google-fonts.override { fonts = ["Michroma" "Exo2" ]; })
+    ];
+
+    fontconfigFile = pkgs.makeFontsConf {
+      fontDirectories = fontPackages;
+    };
+
     extraPackages =
       astalPackages
       ++ [
         pkgs.libadwaita
         pkgs.libsoup_3
-      ];
+      ] ++fontPackages;
   in {
     packages.${system} = {
       default = pkgs.stdenv.mkDerivation {
@@ -99,6 +107,12 @@
         ];
 
         buildInputs = extraPackages ++ [pkgs.gjs];
+
+        preFixup = ''
+          gappsWrapperArgs+=(
+            --set FONTCONFIG_FILE "${fontconfigFile}"
+          )
+        '';
 
         configurePhase = ''
           runHook preConfigure
@@ -159,7 +173,9 @@
           pkgs.bun
           pkgs.sass
           pkgs.gjs
-        ];
+        ] ++ fontPackages;
+
+        FONTCONFIG_FILE = "${fontconfigFile}";
       };
     };
   };

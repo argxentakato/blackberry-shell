@@ -5,6 +5,7 @@ import { handleRequest } from "./src/request"
 import { createBinding, For, This } from "ags";
 import { ControlCenter } from "./src/windows/ControlCenter";
 import { Launcher } from "./src/windows/Launcher";
+import { Calender } from "./src/windows/Calender";
 
 app.start({
   instanceName: "blackberry-shell",
@@ -19,6 +20,7 @@ app.start({
             <Bar monitor={monitor}/>
             <ControlCenter monitor={monitor} />
             <Launcher monitor={monitor} />
+            <Calender monitor={monitor} />
           </This>
         )}
       </For>
