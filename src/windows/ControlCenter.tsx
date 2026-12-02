@@ -14,14 +14,13 @@ type ControlCenterProps = {
 };
 
 export function ControlCenter({ monitor }: ControlCenterProps) {
-  const connector = monitorName(monitor);
   const [actionError, setActionError] = createState<string | null>(null);
 
   function lockSession(): void {
     setActionError(null);
     try {
       GLib.spawn_command_line_async("loginctl lock-session");
-      closePanels(connector);
+      closePanels(monitorName(monitor));
     } catch (error) {
       if (!(error instanceof Error)) throw error;
       setActionError(`Could not lock the session: ${error.message}`);

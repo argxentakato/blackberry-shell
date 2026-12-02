@@ -2,7 +2,7 @@ import { onCleanup } from "ags";
 import app from "ags/gtk4/app";
 import { Astal, Gtk } from "ags/gtk4";
 import type Gdk from "gi://Gdk";
-import { monitorName } from "../services/monitors";
+import { monitorName, onMonitorRenamed } from "../services/monitors";
 import { togglePanel } from "../state/panels";
 import { SystemStatus } from "../widgets/SystemStatus";
 import { Workspaces } from "../widgets/Workspaces";
@@ -13,19 +13,27 @@ type BarProps = {
 };
 
 export function Bar({ monitor }: BarProps) {
-  const connector = monitorName(monitor);
+  const barName = () => `bar-${monitorName(monitor)}`;
 
   return (
     <window
       layer={Astal.Layer.BOTTOM}
-      name={`bar-${connector}`}
+      name={barName()}
       application={app}
       gdkmonitor={monitor}
       visible
       anchor={Astal.WindowAnchor.TOP | Astal.WindowAnchor.LEFT | Astal.WindowAnchor.RIGHT}
       exclusivity={Astal.Exclusivity.EXCLUSIVE}
       class="bar"
-      $={(self) => onCleanup(() => self.destroy())}
+      $={(self) => {
+        const unsubscribeRenamed = onMonitorRenamed(monitor, () => {
+          self.name = barName();
+        });
+        onCleanup(() => {
+          unsubscribeRenamed();
+          self.destroy();
+        });
+      }}
     >
       <centerbox
         class="bar-content"
@@ -34,7 +42,7 @@ export function Bar({ monitor }: BarProps) {
             <button
               class="primary-action"
               tooltipText="Open application launcher"
-              onClicked={() => togglePanel("launcher", connector)}
+              onClicked={() => togglePanel("launcher", monitorName(monitor))}
             >
               <box spacing={6}>
                 <image iconName="view-grid-symbolic" pixelSize={16} />
@@ -45,7 +53,7 @@ export function Bar({ monitor }: BarProps) {
           </box>
           <box $type="end" class="bar-section" halign={Gtk.Align.END}>
             <SystemTray />
-            <SystemStatus monitor={connector} />
+            <SystemStatus monitor={monitor} />
           </box>
       </centerbox>
     </window>

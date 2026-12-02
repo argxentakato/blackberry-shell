@@ -14,7 +14,6 @@ type LauncherProps = {
 };
 
 export function Launcher({ monitor }: LauncherProps) {
-  const connector = monitorName(monitor);
   const [query, setQuery] = createState("");
   const [selected, setSelected] = createState(0);
   const [launching, setLaunching] = createState(false);
@@ -27,7 +26,7 @@ export function Launcher({ monitor }: LauncherProps) {
     setLaunchError(null);
     try {
       application.launch();
-      closePanels(connector);
+      closePanels(monitorName(monitor));
     } catch (error) {
       if (!(error instanceof Error)) throw error;
       setLaunchError(`Could not launch ${application.name}: ${error.message}`);
@@ -81,7 +80,7 @@ export function Launcher({ monitor }: LauncherProps) {
             });
             self.add_controller(keyController);
             const unsubscribe = panelLocation.subscribe(() => {
-              if (!isPanelOpen("launcher", connector)) return;
+              if (!isPanelOpen("launcher", monitorName(monitor))) return;
               setQuery("");
               setSelected(0);
               setLaunchError(null);

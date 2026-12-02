@@ -1,9 +1,9 @@
 import app from "ags/gtk4/app"
 import { Astal, Gtk } from "ags/gtk4";
-import { createState, createMemo, For, onCleanup } from "ags";
+import { createState, createMemo, onCleanup } from "ags";
 import { Timer } from "ags/time";
 import type Gdk from "gi://Gdk?version=4.0";
-import { monitorName } from "../services/monitors";
+import { monitorName, onMonitorRenamed } from "../services/monitors";
 
 const MONTH_NAMES = [
   "January", "February", "March", "April", "May", "June",
@@ -24,7 +24,7 @@ function fullDateLine(date: Date): string {
 }
 
 export function Calender({ monitor }: CalenderProps) {
-  const connector = monitorName(monitor);
+  const calendarName = () => `calender-${monitorName(monitor)}`;
   const [now, setNow] = createState(new Date());
   const [today, setToday] = createState(new Date());
 
@@ -35,7 +35,7 @@ export function Calender({ monitor }: CalenderProps) {
   return (
     <window
       layer={Astal.Layer.BACKGROUND}
-      name={`calender-${connector}`}
+      name={calendarName()}
       application={app}
       title="Calendar"
       gdkmonitor={monitor}
@@ -55,8 +55,14 @@ export function Calender({ monitor }: CalenderProps) {
             setToday(new Date(date.getFullYear(), date.getMonth(), date.getDate()));
           }
         });
-        onCleanup(() => timer.cancel());
-        onCleanup(() => self.destroy());
+        const unsubscribeRenamed = onMonitorRenamed(monitor, () => {
+          self.name = calendarName();
+        });
+        onCleanup(() => {
+          timer.cancel();
+          unsubscribeRenamed();
+          self.destroy();
+        });
       }}
     >
       <box class="panel calendar" orientation={Gtk.Orientation.VERTICAL}>

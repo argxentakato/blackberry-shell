@@ -1,31 +1,43 @@
 import { createBinding, For } from "ags";
-import Tray from "gi://AstalTray";
+import { Gtk } from "ags/gtk4";
+import AstalTray from "gi://AstalTray?version=0.1";
 
-const tray = Tray.get_default();
+function TrayItemComponent({ item }: { item: AstalTray.TrayItem}) {
+  const handleCreatePopup = (self: Gtk.MenuButton) => {
+    const menuModal = item.menuModel;
+    const actionGroup = item.actionGroup;
+
+    if (!menuModal || menuModal.get_n_items() < 1) {
+      self.set_menu_model(null);
+      self.insert_action_group("dbusmenu", null);
+      return;
+    }
+
+    self.set_menu_model(menuModal);
+    self.insert_action_group("dbusmenu", actionGroup);
+  }
+
+  return (
+    <menubutton
+      $={(self) => {
+        self.set_create_popup_func(handleCreatePopup);
+      }}
+    >
+      <image gicon={createBinding(item, "gicon")} />
+    </menubutton>
+  )
+}
 
 export function SystemTray() {
+  const tray = AstalTray.get_default();
   const items = createBinding(tray, "items");
 
   return (
     <box>
     <For each={items}>
-      {(item) => (
-        <menubutton
-        tooltipMarkup={createBinding(item, "tooltipMarkup")}
-        menuModel={createBinding(item, "menuModel")}
-        $={(self) => {
-          self.insert_action_group("dbusmenu", item.actionGroup)
-
-          const id = item.connect("notify::action-group", () => {
-            self.insert_action_group("dbusmenu", item.actionGroup);
-          });
-
-          self.connect("destroy", () => item.disconnect(id));
-          
-        }}
-      >
-        <image gicon={createBinding(item, "gicon")} />
-      </menubutton>)}
+      {(item) => 
+        <TrayItemComponent item={item} />
+      }
     </For>
     </box>
   );

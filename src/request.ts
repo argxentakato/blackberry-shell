@@ -41,12 +41,6 @@ export function handleRequest(argv: string[], response: (message: string) => voi
     case "close":
       closePanels(monitor);
       return response("Panel closed");
-    case "ping":
-      return response("pong");
-    case "quit":
-      response("Blackberry Shell stopped");
-      app.quit();
-      return;
     case "help":
       return response(usage);
     default:

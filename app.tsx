@@ -6,9 +6,12 @@ import { createBinding, For, This } from "ags";
 import { ControlCenter } from "./src/windows/ControlCenter";
 import { Launcher } from "./src/windows/Launcher";
 import { Calender } from "./src/windows/Calender";
+import GLib from "gi://GLib";
+
+const instanceName = GLib.getenv("BBS_INSTANCE") ?? "blackberry-shell";
 
 app.start({
-  instanceName: "blackberry-shell",
+  instanceName,
   css: style,
   main() {
     const monitor = createBinding(app, "monitors");
